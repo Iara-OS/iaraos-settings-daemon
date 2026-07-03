@@ -166,6 +166,7 @@ public class SettingsDaemon.Backends.SystemUpdate : Object {
                 } else {
                     notification.set_icon (new ThemedIcon ("software-update-available"));
                 }
+                notification.add_button (_("Open System Settings"), Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
 
                 GLib.Application.get_default ().send_notification (NOTIFICATION_ID, notification);
             }
@@ -197,6 +198,7 @@ public class SettingsDaemon.Backends.SystemUpdate : Object {
             notification.set_body (_("Updates are downloaded and will finish installing during restart. Save your work, then restart from System Settings when you are ready."));
             notification.set_icon (new ThemedIcon ("system-reboot"));
             notification.set_default_action (Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
+            notification.add_button (_("Open System Settings"), Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
 
             GLib.Application.get_default ().send_notification (NOTIFICATION_ID, notification);
 
@@ -259,6 +261,7 @@ public class SettingsDaemon.Backends.SystemUpdate : Object {
 
         notification.set_icon (new ThemedIcon ("dialog-error"));
         notification.set_default_action (Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
+        notification.add_button (_("Open System Settings"), Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
 
         GLib.Application.get_default ().send_notification (NOTIFICATION_ID, notification);
 
