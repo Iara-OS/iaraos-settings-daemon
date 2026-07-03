@@ -274,7 +274,13 @@ public class SettingsDaemon.Backends.UbuntuDrivers : Object {
 
     private void send_error (string message) {
         var notification = new Notification (_("A driver couldn't be installed"));
-        notification.set_body (_("An error occurred while trying to install a driver"));
+        var detail = message.strip ();
+        if (detail == "") {
+            notification.set_body (_("Open System Settings to try again or choose a different driver."));
+        } else {
+            notification.set_body (_("Open System Settings to try again. Details: %s").printf (detail));
+        }
+
         notification.set_icon (new ThemedIcon ("dialog-error"));
         notification.set_default_action (Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
 
