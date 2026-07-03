@@ -150,15 +150,20 @@ public class SettingsDaemon.Backends.SystemUpdate : Object {
             }
 
             if (notify || (metered_network && auto_updates)) {
-                var notification = new Notification (_("Update available"));
+                var notification = new Notification (ngettext ("Update available", "Updates available", package_ids.length));
                 notification.set_default_action (Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
+                notification.set_body (get_update_notification_body (
+                    package_ids.length,
+                    package_total_size,
+                    security_updates,
+                    metered_network,
+                    auto_updates
+                ));
 
                 if (security_updates) {
-                    notification.set_body (_("A system security update is available"));
                     notification.set_icon (new ThemedIcon ("software-update-urgent"));
                     notification.set_priority (HIGH);
                 } else {
-                    notification.set_body (_("A system update is available"));
                     notification.set_icon (new ThemedIcon ("software-update-available"));
                 }
 
@@ -189,7 +194,7 @@ public class SettingsDaemon.Backends.SystemUpdate : Object {
             }
 
             var notification = new Notification (_("Restart required"));
-            notification.set_body (_("Please restart your system to finalize updates"));
+            notification.set_body (_("Updates are downloaded and will finish installing during restart. Save your work, then restart from System Settings when you are ready."));
             notification.set_icon (new ThemedIcon ("system-reboot"));
             notification.set_default_action (Application.ACTION_PREFIX + Application.SHOW_UPDATES_ACTION);
 
@@ -200,6 +205,34 @@ public class SettingsDaemon.Backends.SystemUpdate : Object {
             critical ("Failed to download available updates: %s", e.message);
             send_error (e.message);
         }
+    }
+
+    private string get_update_notification_body (
+        uint update_count,
+        uint64 package_total_size,
+        bool security_updates,
+        bool metered_network,
+        bool auto_updates
+    ) {
+        var body = ngettext (
+            "%u system update is ready to review.",
+            "%u system updates are ready to review.",
+            update_count
+        ).printf (update_count);
+
+        if (package_total_size > 0) {
+            body += " " + _("Download size: %s.").printf (format_size (package_total_size));
+        }
+
+        if (security_updates) {
+            body += " " + _("Security fixes are included.");
+        }
+
+        if (metered_network && auto_updates) {
+            body += " " + _("Automatic download is paused on this metered network.");
+        }
+
+        return body + " " + _("Open System Settings to review and install.");
     }
 
     public void cancel () throws DBusError, IOError {
